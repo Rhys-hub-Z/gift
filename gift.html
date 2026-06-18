@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎁 评价兑换奶茶</title>
+    <style>
+        :root {
+            --bg-start: #fff0f3;
+            --card-bg: #ffffff;
+            --text-primary: #4a3040;
+            --text-secondary: #7a5c6e;
+            --accent: #ff6b81;
+            --gold: #f0a830;
+            --shadow: 0 8px 32px rgba(180, 120, 140, 0.18);
+            --radius: 24px;
+            --radius-sm: 14px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(160deg, #fff0f3 0%, #fde4ec 25%, #fce4ec 50%, #fff5f0 75%, #fef0f3 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .main-wrapper {
+            width: 100%;
+            max-width: 520px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 36px 28px 30px;
+            box-shadow: 0 8px 32px rgba(180, 120, 140, 0.18);
+            text-align: center;
+            position: relative;
+        }
+        .greeting-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #fff5f5, #ffe8ec);
+            border-radius: 50px;
+            padding: 8px 20px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: #e0576f;
+            font-weight: 600;
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 129, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 0 14px rgba(255, 107, 129, 0);
+            }
+        }
+        .greeting-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4a3040;
+            margin-bottom: 6px;
+        }
+        .greeting-subtitle {
+            font-size: 0.95rem;
+            color: #7a5c6e;
+            margin-bottom: 10px;
+        }
+        .greeting-message {
+            font-size: 1rem;
+            color: #8b5e6b;
+            background: #fef9fa;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin: 0 auto 24px;
+            max-width: 420px;
+            border: 1.5px dashed #f0d4db;
+            line-height: 1.7;
+        }
+        .gift-stage {
+            margin: 0 auto 28px;
+        }
+        .gift-box-wrapper {
+            position: relative;
+            width: 160px;
+            height: 170px;
+            margin: 0 auto;
+            animation: floatBox 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+        .gift-box-wrapper.shake {
+            animation: shakeBox 0.5s ease-in-out !important;
+        }
+        @keyframes floatBox {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-14px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        @keyframes shakeBox {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+            25% {
+                transform: translateY(-6px) rotate(-8deg);
+            }
+            50% {
+                transform: translateY(-3px) rotate(6deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(-5deg);
+            }
+        }
+        .gift-lid {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 50px;
+            background: linear-gradient(180deg, #ff8fa3, #ff6b81);
+            border-radius: 16px 16px 4px 4px;
+            z-index: 3;
+            transition: transform 0.55s ease;
+        }
+        .gift-lid.open {
+            transform: translateX(-50%) translateY(-55px) rotate(-15deg);
+            opacity: 0.7;
+        }
+        .gift-bow {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            display: flex;
+        }
+        .bow-loop {
+            width: 28px;
+            height: 24px;
+            background: radial-gradient(ellipse at center, #fccd6a, #f0a830);
+            border-radius: 50%;
+        }
+        .bow-loop:first-child {
+            transform: rotate(-30deg) translateX(6px);
+        }
+        .bow-loop:last-child {
+            transform: rotate(30deg) translateX(-6px);
+        }
+        .bow-center {
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle, #ffe0a0, #e89820);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+        }
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 118px;
+            height: 95px;
+            background: linear-gradient(180deg, #ff9fb2, #ff768d);
+            border-radius: 6px 6px 18px 18px;
+            z-index: 2;
+        }
+        .gift-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 100%;
+            background: linear-gradient(180deg, #fccd6a, #f0a830);
+        }
+        .gift-body::after {
+            content: '';
+            position: absolute;
+            top: 40%;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(90deg, #fccd6a, #f0a830, #fccd6a);
+        }
+        .hearts-burst {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .hearts-burst.active {
+            opacity: 1;
+        }
+        .heart-particle {
+            position: absolute;
+            font-size: 1.4rem;
+            animation: heartFly 1.2s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes heartFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.3);
+            }
+            40% {
+                opacity: 1;
+                transform: translate(var(--hx), var(--hy)) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--hx), calc(var(--hy) - 60px)) scale(0.2);
+            }
+        }
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b07a8a;
+            margin-bottom: 8px;
+        }
+        .stars-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .star-btn {
+            font-size: 2.4rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            filter: grayscale(1) opacity(0.45);
+            transition: transform 0.2s, filter 0.2s;
+            padding: 4px;
+        }
+        .star-btn.active {
+            filter: grayscale(0) opacity(1);
+            animation: starPop 0.4s ease;
+        }
+        .star-btn:active {
+            transform: scale(0.85);
+        }
+        @keyframes starPop {
+            0% {
+                transform: scale(0.5);
+            }
+            60% {
+                transform: scale(1.4);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .emoji-picker {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .emoji-option {
+            font-size: 2rem;
+            cursor: pointer;
+            background: #faf5f7;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            padding: 0;
+        }
+        .emoji-option.selected {
+            background: #ffe8ec;
+            border-color: #ff6b81;
+            transform: scale(1.1);
+            box-shadow: 0 4px 14px rgba(255, 107, 129, 0.3);
+        }
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .quick-tag {
+            font-size: 0.82rem;
+            padding: 7px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            background: #fef5f7;
+            border: 1.5px solid #f0d4db;
+            color: #8b5e6b;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+        .quick-tag:active {
+            background: #ffccd5;
+            border-color: #ff6b81;
+            transform: scale(0.94);
+        }
+        .review-textarea {
+            width: 100%;
+            max-width: 420px;
+            min-height: 90px;
+            padding: 14px 16px;
+            border: 2px solid #f0d4db;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            background: #fefcfd;
+            color: #4a3040;
+            line-height: 1.6;
+            outline: none;
+        }
+        .review-textarea:focus {
+            border-color: #ff8fa3;
+            box-shadow: 0 0 0 6px rgba(255, 143, 163, 0.08);
+            background: #fff;
+        }
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #c0a8b2;
+            margin-top: 4px;
+        }
+        .submit-btn {
+            display: inline-block;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #ff8fa3, #ff6b81);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 24px rgba(255, 107, 129, 0.35);
+            font-family: inherit;
+            margin-top: 18px;
+            transition: 0.3s;
+        }
+        .submit-btn:active {
+            transform: scale(0.94);
+        }
+        .result-section {
+            display: none;
+            animation: fadeSlideIn 0.6s ease;
+        }
+        .result-section.visible {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .result-card {
+            background: linear-gradient(135deg, #fffdfd, #fff8f9);
+            border-radius: 24px;
+            padding: 24px 20px;
+            border: 2px solid #ffe0e6;
+            box-shadow: 0 20px 50px rgba(180, 120, 140, 0.25);
+            text-align: center;
+        }
+        .result-card .result-emoji {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .result-card .result-stars {
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+        .result-card .result-text {
+            font-size: 1.05rem;
+            color: #4a3040;
+            line-height: 1.7;
+            padding: 12px 16px;
+            background: #fff;
+            border-radius: 14px;
+            border: 1.5px dashed #f0d4db;
+            max-width: 380px;
+            margin: 0 auto 14px;
+            word-break: break-word;
+        }
+        .result-card .result-time {
+            font-size: 0.78rem;
+            color: #b895a2;
+        }
+        .modify-btn {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 10px 22px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ff6b81;
+            background: #fff;
+            border: 2px solid #ffccd5;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4a3040;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 1000;
+            pointer-events: none;
+            transition: transform 0.4s ease;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .review-section.hidden {
+            display: none;
+        }
+        @media (max-width: 500px) {
+            .card {
+                padding: 24px 16px 22px;
+                border-radius: 20px;
+            }
+            .greeting-title {
+                font-size: 1.25rem;
+            }
+            .gift-box-wrapper {
+                width: 130px;
+                height: 140px;
+            }
+            .gift-lid {
+                width: 106px;
+                height: 42px;
+            }
+            .gift-body {
+                width: 96px;
+                height: 78px;
+            }
+            .star-btn {
+                font-size: 2rem;
+            }
+            .emoji-option {
+                width: 42px;
+                height: 42px;
+                font-size: 1.6rem;
+            }
+            .submit-btn {
+                padding: 13px 32px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:999;"></canvas>
+
+    <div class="main-wrapper">
+        <div class="card" id="mainCard">
+
+            <div class="greeting-badge">🎁 评价可兑换奶茶哦~亲</div>
+
+            <h1 class="greeting-title">Ding！您有一条新的消息~</h1>
+            <p class="greeting-subtitle">评价提交后凭截图兑换霸王茶姬一杯</p>
+
+            <div class="greeting-message">
+                亲爱的朋友，🎀<br>
+                你的反馈是我成长的动力！<br>
+                诚挚邀请你，我的朋友，留下宝贵意见~
+            </div>
+
+            <div class="gift-stage">
+                <div class="gift-box-wrapper" id="giftBoxWrapper">
+                    <div class="gift-bow">
+                        <span class="bow-loop"></span>
+                        <span class="bow-loop"></span>
+                        <span class="bow-center"></span>
+                    </div>
+                    <div class="gift-lid" id="giftLid"></div>
+                    <div class="gift-body"></div>
+                    <div class="hearts-burst" id="heartsBurst"></div>
+                </div>
+            </div>
+
+            <div class="review-section" id="reviewSection">
+                <p class="section-label">🌟 给这份礼物打个分吧</p>
+                <div class="stars-row" id="starsRow">
+                    <button class="star-btn" data-rating="1">⭐</button>
+                    <button class="star-btn" data-rating="2">⭐</button>
+                    <button class="star-btn" data-rating="3">⭐</button>
+                    <button class="star-btn" data-rating="4">⭐</button>
+                    <button class="star-btn" data-rating="5">⭐</button>
+                </div>
+
+                <p class="section-label">😊 你现在的心情是？</p>
+                <div class="emoji-picker" id="emojiPicker">
+                    <button class="emoji-option" data-emoji="😍">😍</button>
+                    <button class="emoji-option" data-emoji="🥰">🥰</button>
+                    <button class="emoji-option" data-emoji="🤩">🤩</button>
+                    <button class="emoji-option" data-emoji="😲">😲</button>
+                    <button class="emoji-option" data-emoji="😭">😭</button>
+                    <button class="emoji-option" data-emoji="💖">💖</button>
+                </div>
+
+                <div class="quick-tags" id="quickTags">
+                    <button class="quick-tag" data-text="一百昏！">一百昏！</button>
+                    <button class="quick-tag" data-text="有品！">有品！</button>
+                    <button class="quick-tag" data-text="不愧是你！">不愧是你！</button>
+                    <button class="quick-tag" data-text="怎么这么会送啊！">怎么这么会送啊！</button>
+                    <button class="quick-tag" data-text="还要还要！">还要还要！</button>
+                    <button class="quick-tag" data-text="爱了爱了！">爱了爱了！</button>
+                </div>
+
+                <div class="text-input-wrapper">
+                    <textarea class="review-textarea" id="reviewTextarea" placeholder="在这里写下你想说的话吧...让TA知道你的感受~ 💬" maxlength="300"></textarea>
+                    <div class="char-count" id="charCount">0 / 300</div>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn">✨ 告诉TA我的感受 ✨</button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-card">
+                <span class="result-emoji" id="resultEmoji">💖</span>
+                <div class="result-stars" id="resultStars"></div>
+                <div class="result-text" id="resultText"></div>
+                <div class="result-time" id="resultTime"></div>
+                <button class="modify-btn" id="modifyBtn">✏️ 修改我的评价</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const giftBoxWrapper = document.getElementById('giftBoxWrapper');
+        const giftLid = document.getElementById('giftLid');
+        const heartsBurst = document.getElementById('heartsBurst');
+        const reviewSection = document.getElementById('reviewSection');
+        const resultSection = document.getElementById('resultSection');
+        const submitBtn = document.getElementById('submitBtn');
+        const reviewTextarea = document.getElementById('reviewTextarea');
+        const charCount = document.getElementById('charCount');
+        const starsRow = document.getElementById('starsRow');
+        const emojiPicker = document.getElementById('emojiPicker');
+        const quickTags = document.getElementById('quickTags');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultStars = document.getElementById('resultStars');
+        const resultText = document.getElementById('resultText');
+        const resultTime = document.getElementById('resultTime');
+        const modifyBtn = document.getElementById('modifyBtn');
+        const toast = document.getElementById('toast');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+
+        let rating = 0;
+        let selectedEmoji = '';
+        let hasSubmitted = false;
+        let confettiParticles = [];
+        let confettiAnimationId = null;
+        let toastTimer;
+
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        });
+
+        const saved = (() => {
+            try { const r = localStorage.getItem('gift-review-v3'); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+        })();
+        if (saved && saved.submitted) {
+            hasSubmitted = true;
+            rating = saved.rating;
+            selectedEmoji = saved.emoji || '';
+            showResult(saved);
+            giftLid.classList.add('open');
+            setTimeout(burstHearts, 500);
+        }
+
+        function shakeGift() {
+            giftBoxWrapper.classList.remove('shake');
+            void giftBoxWrapper.offsetWidth;
+            giftBoxWrapper.classList.add('shake');
+            setTimeout(() => giftBoxWrapper.classList.remove('shake'), 500);
+        }
+
+        function burstHearts() {
+            const emojis = ['❤️', '💕', '💖', '💗', '💝', '✨', '🌟'];
+            heartsBurst.innerHTML = '';
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('span');
+                p.className = 'heart-particle';
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const angle = Math.random() * Math.PI - Math.PI / 2;
+                const d = 60 + Math.random() * 100;
+                p.style.setProperty('--hx', Math.cos(angle) * d + 'px');
+                p.style.setProperty('--hy', Math.sin(angle) * d - 30 + 'px');
+                p.style.animationDelay = Math.random() * 0.35 + 's';
+                heartsBurst.appendChild(p);
+            }
+            heartsBurst.classList.add('active');
+            setTimeout(() => { heartsBurst.classList.remove('active');
+                heartsBurst.innerHTML = ''; }, 1600);
+        }
+
+        starsRow.querySelectorAll('.star-btn').forEach(s => {
+            s.addEventListener('click', () => {
+                if (hasSubmitted) return;
+                const v = parseInt(s.dataset.rating);
+                rating = rating === v ? 0 : v;
+                updateStars();
+                if (rating > 0) shakeGift();
+            });
+        });
+
+        function updateStars() {
+            starsRow.querySelectorAll('.star-btn').forEach((s, i) => {
+                s.classList.toggle('active', i < rating);
+            });
+        }
+
+        emojiPicker.querySelectorAll('.emoji-option').forEach(o => {
+            o.addEventListener('click', () => {
+                if (hasSubmitted) return;
+                const e = o.dataset.emoji;
+                if (selectedEmoji === e) {
+                    selectedEmoji = '';
+                    o.classList.remove('selected');
+                } else {
+                    selectedEmoji = e;
+                    emojiPicker.querySelectorAll('.emoji-option').forEach(x => x.classList.remove('selected'));
+                    o.classList.add('selected');
+                }
+            });
+        });
+
+        quickTags.querySelectorAll('.quick-tag').forEach(t => {
+            t.addEventListener('click', () => {
+                if (hasSubmitted) return;
+                const text = t.dataset.text;
+                reviewTextarea.value = reviewTextarea.value.trim() ? reviewTextarea.value.trim() + ' ' + text : text;
+                updateCharCount();
+                reviewTextarea.focus();
+                shakeGift();
+            });
+        });
+
+        reviewTextarea.addEventListener('input', updateCharCount);
+
+        function updateCharCount() {
+            const len = reviewTextarea.value.length;
+            charCount.textContent = len + ' / 300';
+            charCount.style.color = len > 280 ? '#ff6b81' : len > 200 ? '#f0a830' : '#c0a8b2';
+        }
+
+        giftBoxWrapper.addEventListener('click', () => { if (!hasSubmitted) shakeGift(); });
+
+        submitBtn.addEventListener('click', () => {
+            if (hasSubmitted) { showToast('已提交过啦~点下方按钮修改哦 💝');
+                shakeGift(); return; }
+            if (rating === 0) { showToast('😊 请先打分~');
+                shakeGift(); return; }
+            if (!reviewTextarea.value.trim()) { showToast('📝 写点什么吧~');
+                reviewTextarea.focus();
+                shakeGift(); return; }
+
+            const data = { submitted: true, rating, emoji: selectedEmoji, text: reviewTextarea.value.trim(),
+                timestamp: Date.now() };
+            try { localStorage.setItem('gift-review-v3', JSON.stringify(data)); } catch (e) {}
+            hasSubmitted = true;
+
+            submitBtn.textContent = '💫 提交中...';
+            submitBtn.style.pointerEvents = 'none';
+            setTimeout(() => giftLid.classList.add('open'), 200);
+            setTimeout(burstHearts, 500);
+            setTimeout(launchConfetti, 400);
+            setTimeout(() => {
+                showResult(data);
+                submitBtn.textContent = '✨ 告诉TA我的感受 ✨';
+                submitBtn.style.pointerEvents = 'auto';
+            }, 900);
+            setTimeout(() => resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 1000);
+        });
+
+        function showResult(data) {
+            reviewSection.classList.add('hidden');
+            submitBtn.style.display = 'none';
+            resultEmoji.textContent = data.emoji || '💖';
+            resultStars.textContent = '⭐'.repeat(data.rating) + '☆'.repeat(5 - data.rating);
+            resultText.textContent = data.text || '';
+            resultTime.textContent = '🕐 ' + new Date(data.timestamp).toLocaleString('zh-CN');
+            resultSection.classList.add('visible');
+            updateStarsDisplay(data.rating);
+        }
+
+        function updateStarsDisplay(r) {
+            starsRow.querySelectorAll('.star-btn').forEach((s, i) => s.classList.toggle('active', i < r));
+            rating = r;
+        }
+
+        modifyBtn.addEventListener('click', () => {
+            hasSubmitted = false;
+            reviewSection.classList.remove('hidden');
+            submitBtn.style.display = 'inline-block';
+            resultSection.classList.remove('visible');
+            giftLid.classList.remove('open');
+            heartsBurst.classList.remove('active');
+            heartsBurst.innerHTML = '';
+            reviewTextarea.focus();
+            updateCharCount();
+            try { localStorage.removeItem('gift-review-v3'); } catch (e) {}
+            reviewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('💝 来修改你的评价吧~');
+        });
+
+        function launchConfetti() {
+            const colors = ['#ff6b81', '#ff8fa3', '#f0a830', '#fccd6a', '#ffb74d', '#ff9a9e', '#ffd1b3', '#c77dff'];
+            const rect = document.querySelector('.gift-stage').getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 3;
+            for (let i = 0; i < 150; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 3 + Math.random() * 16;
+                confettiParticles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp - Math.random() * 8,
+                    size: 3 + Math.random() * 9,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    opacity: 1,
+                    decay: 0.008 + Math.random() * 0.02,
+                    gravity: 0.25 + Math.random() * 0.5,
+                });
+            }
+            if (!confettiAnimationId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.opacity > 0.02);
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.995;
+                p.rotation += p.rotSpeed;
+                p.opacity -= p.decay;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.opacity);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                ctx.restore();
+            });
+            if (confettiParticles.length > 0) {
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimationId = null;
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        function showToast(msg) {
+            clearTimeout(toastTimer);
+            toast.textContent = msg;
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (hasSubmitted) return;
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault();
+                submitBtn.click(); }
+            if (!e.ctrlKey && !e.metaKey && document.activeElement !== reviewTextarea && e.key >= '1' && e.key <=
+                '5') {
+                e.preventDefault();
+                rating = parseInt(e.key);
+                updateStars();
+                shakeGift();
+                showToast('已评分：' + '⭐'.repeat(rating));
+            }
+        });
+
+        setTimeout(() => { if (!hasSubmitted) shakeGift(); }, 800);
+    </script>
+</body>
+</html>
